@@ -13,7 +13,6 @@ resources:
   - gateway-class.yaml
   - gateway.yaml
   - http-route.yaml
-  - gitops-prune-marker.yaml
 
 images:
   - name: ghcr.io/myomyatmin/k8slab-api
