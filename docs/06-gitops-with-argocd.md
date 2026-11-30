@@ -1,8 +1,8 @@
 # Phase 6 — GitOps with Argo CD
 
-> Status: Draft
+> Status: Complete
 >
-> Last validated: Not yet validated
+> Last validated: 2026-11-30 on the existing kind cluster
 >
 > Version baseline selected: 2026-10-10 for Argo CD 3.5.4, Kubernetes 1.37.0, kind 0.33.0, Helm 4.3.0, and Kustomize 5.8.1
 >
@@ -350,6 +350,7 @@ Verify:
 command -v argocd
 argocd version --client --short
 grep '^ARGOCD_' versions.env
+bash scripts/verify-prerequisites.sh --phase-6
 ```
 
 Update `scripts/verify-prerequisites.sh` so it:
@@ -620,6 +621,9 @@ CRD Application values contract:
 - standard channel;
 - Envoy Gateway extension CRDs enabled;
 - `ServerSideApply=true`.
+- `ClientSideApplyMigration=false` for direct server-side adoption of the
+  existing CRDs. If initiating a sync with a raw Kubernetes Application
+  operation, include both options in `operation.sync.syncOptions`.
 
 Controller Application values contract:
 
