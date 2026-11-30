@@ -1,0 +1,101 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy-logs
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: k8slab
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: alloy
+    targetRevision: "1.11.1"
+    helm:
+      releaseName: alloy-logs
+      valuesObject:
+        image:
+          tag: v1.22.0
+          digest: sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+        controller:
+          type: deployment
+          replicas: 1
+        configReloader:
+          enabled: false
+        crds:
+          create: false
+        rbac:
+          namespaces:
+            - reliability
+          rules:
+            - apiGroups: [""]
+              resources: ["pods"]
+              verbs: ["get", "list", "watch"]
+            - apiGroups: [""]
+              resources: ["pods/log"]
+              verbs: ["get"]
+        alloy:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          configMap:
+            content: |
+              discovery.kubernetes "reliability" {
+                role = "pod"
+
+                namespaces {
+                  names = ["reliability"]
+                }
+              }
+
+              discovery.relabel "api" {
+                targets = discovery.kubernetes.reliability.targets
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_container_name"]
+                  regex = "reliability-api;api"
+                  action = "keep"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_namespace"]
+                  target_label = "namespace"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_name"]
+                  target_label = "pod"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+                  target_label = "app"
+                }
+              }
+
+              loki.source.kubernetes "api" {
+                targets = discovery.relabel.api.output
+                forward_to = [loki.write.local.receiver]
+              }
+
+              loki.write "local" {
+                endpoint {
+                  url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+                }
+              }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 5
+    syncOptions:
+      - ServerSideApply=true
+      - ClientSideApplyMigration=false

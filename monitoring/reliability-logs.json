@@ -1,0 +1,90 @@
+{
+  "uid": "k8slab-reliability-logs",
+  "title": "K8s Lab / Reliability Logs",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "Reliability API metrics",
+      "type": "link",
+      "url": "/d/k8slab-reliability-api",
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "API request logs",
+      "type": "logs",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{namespace=\"reliability\",app=\"reliability-api\"} |= \"request_complete\" | json | __error__=\"\"",
+          "queryType": "range",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "API 5xx logs",
+      "type": "logs",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{namespace=\"reliability\",app=\"reliability-api\"} |= \"request_complete\" | json | __error__=\"\" | status_code >= 500",
+          "queryType": "range",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "API 5xx logs per minute by Pod",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pod) (count_over_time({namespace=\"reliability\",app=\"reliability-api\"} |= \"request_complete\" | json | status_code >= 500 | __error__=\"\" [1m]))",
+          "queryType": "range",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    }
+  ]
+}

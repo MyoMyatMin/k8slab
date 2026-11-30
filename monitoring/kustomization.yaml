@@ -3,10 +3,19 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - api-servicemonitor.yaml
+  - loki-datasource.yaml
+  - allow-loki-clients.yaml
 configMapGenerator:
   - name: reliability-api-dashboard
     files:
       - reliability-api.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: reliability-logs-dashboard
+    files:
+      - reliability-logs.json
     options:
       disableNameSuffixHash: true
       labels:
