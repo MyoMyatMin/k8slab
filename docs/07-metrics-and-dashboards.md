@@ -1,6 +1,7 @@
 # Phase 7 — Metrics and dashboards
 
-Status: Draft until the live scrape, dashboard, and load checks pass.
+Status: Complete. Last validated on the existing kind cluster on 2026-11-30.
+See [live results](07-metrics-and-dashboards-evidence.md).
 
 ## What you are measuring
 
@@ -99,6 +100,9 @@ relative to limit is a saturation proxy. An async 250 ms wait can increase
 latency with very little CPU pressure. The test sends one deliberate 500
 per three API calls, so the 5xx share should approach one third in a window
 dominated by this traffic. Histogram bucket boundaries affect the p95 estimate.
+
+For the cluster view, open **Kubernetes / Compute Resources / Namespace
+(Pods)** and select `reliability`.
 
 ## 5. Verify and diagnose
 
