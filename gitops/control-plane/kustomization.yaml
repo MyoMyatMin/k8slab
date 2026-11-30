@@ -7,3 +7,5 @@ resources:
   - reliability.yaml
   - monitoring-stack.yaml
   - monitoring-config.yaml
+  - loki.yaml
+  - alloy-logs.yaml

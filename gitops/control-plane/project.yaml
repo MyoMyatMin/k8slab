@@ -11,6 +11,8 @@ spec:
     - oci://docker.io/envoyproxy/gateway-crds-helm
     - oci://docker.io/envoyproxy/gateway-helm
     - oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
+    - oci://ghcr.io/grafana-community/helm-charts/loki
+    - https://grafana.github.io/helm-charts
   destinations:
     - server: https://kubernetes.default.svc
       namespace: reliability
