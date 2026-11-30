@@ -52,6 +52,14 @@ for command_name in git orb docker kubectl kind helm kustomize sops age k6 jq yq
   require_command "${command_name}"
 done
 
+if [[ "${1:-}" == "--phase-6" ]]; then
+  require_command argocd
+  if command -v argocd >/dev/null 2>&1; then
+    detected="$(argocd version --client --short 2>/dev/null)"
+    expect_version argocd "${ARGOCD_VERSION}" "${detected}"
+  fi
+fi
+
 printf '\nPinned tool versions\n'
 
 if command -v kubectl >/dev/null 2>&1; then
