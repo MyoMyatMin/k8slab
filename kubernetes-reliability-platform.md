@@ -617,7 +617,7 @@ Status values are `Planned`, `Draft`, `Validated`, and `Complete`.
 | 6 | `docs/06-gitops-with-argocd.md` | Complete |
 | 7 | `docs/07-metrics-and-dashboards.md` | Complete |
 | 8 | `docs/08-logging-with-loki.md` | Complete |
-| 9 | `docs/09-alerting-with-alertmanager.md` | Planned |
+| 9 | `docs/09-alerting-with-alertmanager.md` | Draft |
 | 10 | `docs/10-autoscaling-and-resilience.md` | Planned |
 | 11 | `docs/11-incident-response-lab.md` | Planned |
 | 12 | `docs/12-slos-and-error-budgets.md` | Planned |

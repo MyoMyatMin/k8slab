@@ -1,0 +1,95 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: reliability-api-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: reliability-api
+      interval: 15s
+      rules:
+        - alert: K8sLabAPIUnavailable
+          expr: >-
+            sum(up{job="k8slab-api"}) == 0 or absent(up{job="k8slab-api"})
+          for: 1m
+          labels:
+            severity: critical
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: No API scrape target is reachable
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#availability
+        - alert: K8sLabAPIHighErrors
+          expr: >-
+            sum(rate(http_server_requests_total{job="k8slab-api",route=~"/api/.*",status_code=~"5.."}[1m])) / (sum(rate(http_server_requests_total{job="k8slab-api",route=~"/api/.*"}[1m])) > 0.5) > 0.2
+          for: 30s
+          labels:
+            severity: critical
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: Over 20% of API requests return HTTP 5xx
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#errors
+        - alert: K8sLabAPIHighLatency
+          expr: >-
+            histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job="k8slab-api",route="/api/v1/work"}[1m]))) > 0.3 and sum(rate(http_server_request_duration_seconds_count{job="k8slab-api",route="/api/v1/work"}[1m])) > 0.5
+          for: 30s
+          labels:
+            severity: warning
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: Estimated work route p95 exceeds 300 ms
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#latency
+        - alert: K8sLabAPICPUPressure
+          expr: >-
+            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="reliability",container="api"}[2m])) / sum by (pod) (kube_pod_container_resource_limits{namespace="reliability",container="api",resource="cpu",unit="core"}) > 0.8
+          for: 2m
+          labels:
+            severity: warning
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: API CPU is above 80% of its limit
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#cpu
+        - alert: K8sLabAPIMemoryRisk
+          expr: >-
+            sum by (pod) (container_memory_working_set_bytes{namespace="reliability",container="api"}) / sum by (pod) (kube_pod_container_resource_limits{namespace="reliability",container="api",resource="memory",unit="byte"}) > 0.8
+          for: 2m
+          labels:
+            severity: warning
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: API working set exceeds 80% of its memory limit
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#memory
+        - alert: K8sLabAPICrashLoop
+          expr: >-
+            max by (pod) (kube_pod_container_status_waiting_reason{namespace="reliability",container="api",reason="CrashLoopBackOff"}) == 1
+          for: 1m
+          labels:
+            severity: warning
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: An API container is repeatedly failing to start
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#crash-loop
+        - alert: K8sLabAPIReplicaMismatch
+          expr: >-
+            kube_deployment_spec_replicas{namespace="reliability",deployment="api"} > kube_deployment_status_replicas_available{namespace="reliability",deployment="api"}
+          for: 2m
+          labels:
+            severity: warning
+            service: reliability-api
+            namespace: reliability
+            lab: k8slab
+          annotations:
+            summary: API available replicas are below desired
+            runbook_url: https://github.com/MyoMyatMin/k8slab/blob/main/docs/09-alerting-with-alertmanager.md#replicas

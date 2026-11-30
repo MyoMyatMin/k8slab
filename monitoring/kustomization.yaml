@@ -5,7 +5,12 @@ resources:
   - api-servicemonitor.yaml
   - loki-datasource.yaml
   - allow-loki-clients.yaml
+  - api-alerts.yaml
+  - alert-receiver.yaml
 configMapGenerator:
+  - name: alert-receiver-code
+    files:
+      - alert-receiver.py
   - name: reliability-api-dashboard
     files:
       - reliability-api.json

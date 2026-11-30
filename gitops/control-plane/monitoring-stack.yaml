@@ -15,7 +15,33 @@ spec:
       releaseName: monitoring
       valuesObject:
         alertmanager:
-          enabled: false
+          enabled: true
+          config:
+            route:
+              receiver: discard
+              group_by: [alertname, namespace, service]
+              group_wait: 5s
+              group_interval: 15s
+              repeat_interval: 1h
+              routes:
+                - receiver: lab-critical
+                  matchers: ['lab="k8slab"', 'severity="critical"']
+                - receiver: lab-warning
+                  matchers: ['lab="k8slab"', 'severity="warning"']
+            receivers:
+              - name: discard
+              - name: lab-critical
+                webhook_configs:
+                  - url: http://alert-receiver.monitoring.svc.cluster.local:8080/critical
+                    send_resolved: true
+              - name: lab-warning
+                webhook_configs:
+                  - url: http://alert-receiver.monitoring.svc.cluster.local:8080/warning
+                    send_resolved: true
+            inhibit_rules:
+              - source_matchers: ['alertname="K8sLabAPIUnavailable"', 'lab="k8slab"']
+                target_matchers: ['severity="warning"', 'lab="k8slab"']
+                equal: [namespace, service]
         prometheusOperator:
           tls:
             enabled: false
