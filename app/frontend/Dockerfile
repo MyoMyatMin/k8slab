@@ -1,5 +1,9 @@
 FROM nginxinc/nginx-unprivileged:1.31.6-alpine3.24@sha256:26b0bf6fbf07297983cb341998d79c831508787de26627dd2a112321b9c3a4af
 
+USER root
+RUN apk upgrade --no-cache 'brotli-libs>=1.2.1-r0'
+USER 101:101
+
 ARG VERSION=dev
 ARG REVISION=unknown
 ARG SOURCE=https://github.com/MyoMyatMin/k8slab
@@ -12,5 +16,4 @@ LABEL org.opencontainers.image.title="k8slab-frontend" \
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html app.js styles.css  /usr/share/nginx/html/
 
-USER 101:101
 EXPOSE 8080
