@@ -10,11 +10,14 @@ spec:
     - https://github.com/MyoMyatMin/k8slab.git
     - oci://docker.io/envoyproxy/gateway-crds-helm
     - oci://docker.io/envoyproxy/gateway-helm
+    - oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
   destinations:
     - server: https://kubernetes.default.svc
       namespace: reliability
     - server: https://kubernetes.default.svc
       namespace: envoy-gateway-system
+    - server: https://kubernetes.default.svc
+      namespace: monitoring
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
