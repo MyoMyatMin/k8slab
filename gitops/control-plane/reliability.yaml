@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: reliability
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: k8slab
+  source:
+    repoURL: https://github.com/MyoMyatMin/k8slab.git
+    targetRevision: main
+    path: kubernetes/overlays/local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: reliability
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+      allowEmpty: false
+    retry:
+      limit: 5
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true

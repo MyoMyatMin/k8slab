@@ -52,6 +52,7 @@ RUN python -m pip install \
     --find-links=/wheels \
     --require-hashes \
     --requirement requirements.lock \
+    && python -m pip uninstall --yes pip \
     && rm -rf /wheels requirements.lock
 
 # Copy application code after dependencies for better layer caching.
