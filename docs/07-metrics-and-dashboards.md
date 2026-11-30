@@ -35,6 +35,8 @@ uses ephemeral storage, with two days or 2 GB of retention. A replacement
 Prometheus Pod can lose history. Alertmanager is reserved for a later phase.
 Scheduler, controller-manager, etcd, and kube-proxy scrapes are disabled
 because this lab does not expose their metrics endpoints.
+The chart's CoreDNS scrape is also disabled because it creates a Service
+in `kube-system`. The AppProject keeps writes out of that namespace.
 
 ## 2. Prepare Grafana authentication
 
