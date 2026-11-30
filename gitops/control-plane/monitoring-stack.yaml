@@ -27,6 +27,8 @@ spec:
           enabled: false
         kubeProxy:
           enabled: false
+        coreDns:
+          enabled: false
         grafana:
           admin:
             existingSecret: monitoring-grafana-admin
