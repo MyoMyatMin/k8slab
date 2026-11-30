@@ -10,3 +10,4 @@ resources:
   - allow-gateway-to-frontend.yaml
   - allow-api-to-redis.yaml
   - allow-redis-from-api.yaml
+  - allow-prometheus-to-api.yaml

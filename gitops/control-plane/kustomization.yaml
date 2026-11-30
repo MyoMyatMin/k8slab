@@ -5,3 +5,5 @@ resources:
   - envoy-gateway-crds.yaml
   - envoy-gateway.yaml
   - reliability.yaml
+  - monitoring-stack.yaml
+  - monitoring-config.yaml

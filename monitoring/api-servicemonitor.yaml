@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: reliability-api
+spec:
+  namespaceSelector:
+    matchNames:
+      - reliability
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: reliability-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 5s
+      relabelings:
+        - targetLabel: job
+          replacement: k8slab-api
