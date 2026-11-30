@@ -1,6 +1,7 @@
 # Phase 9 — Alerting with Alertmanager
 
-Status: Draft until the live notification and recovery exercise passes.
+Status: Complete. Last validated on the existing kind cluster on 2026-11-30.
+See [live results](09-alerting-with-alertmanager-evidence.md).
 
 ## What changes
 
