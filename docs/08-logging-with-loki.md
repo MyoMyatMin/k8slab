@@ -1,6 +1,7 @@
 # Phase 8 — Centralized logging with Loki
 
-Status: Draft until the live collection and request-correlation tests pass.
+Status: Complete. Last validated on the existing kind cluster on 2026-11-30.
+See [live results](08-logging-with-loki-evidence.md).
 
 ## What changes
 
@@ -15,7 +16,7 @@ You can search one place when requests land on different replicas.
 | Loki | Index stream labels, retain log lines, and answer LogQL queries. |
 | Grafana | Show logs beside the Prometheus metrics from Phase 7. |
 
-The indexed labels are `namespace`, `app`, and `pod`. Request IDs remain in
+The lab sets indexed labels for `namespace`, `app`, and `pod`. Request IDs remain in
 the JSON payload because a unique label value per request would create a new
 Loki stream for each request. The Pod label helps distinguish replicas and
 changes when a Pod is replaced.
@@ -59,20 +60,16 @@ kubectl --context kind-k8slab -n monitoring logs deployment/alloy-logs --tail=30
 
 ## 3. Generate a correlated request
 
-Send the same synthetic request ID several times so the Gateway can
-distribute requests across the replicas. Then send a deliberate application
-error using that ID. Expect the first calls to return 200 and the final
-call to return 500.
+Send several normal requests, then one deliberate application error. The
+Gateway can distribute them across both replicas. Copy the `x-request-id`
+header from the HTTP 500 response. Envoy can replace an incoming request ID,
+so use the returned ID for correlation.
 
 ```bash
-LAB_REQUEST_ID="phase8-$(date +%s)"
 for attempt in 1 2 3 4 5 6 7 8; do
-  curl -fsS -H "X-Request-ID: $LAB_REQUEST_ID" \
-    http://reliability.localhost:8080/api/v1/work
+  curl -fsS http://reliability.localhost:8080/api/v1/work
 done
-curl -i -H "X-Request-ID: $LAB_REQUEST_ID" \
-  'http://reliability.localhost:8080/api/v1/work?fail=true'
-printf '\nRequest ID: %s\n' "$LAB_REQUEST_ID"
+curl -i 'http://reliability.localhost:8080/api/v1/work?fail=true'
 ```
 
 ## 4. Find and explain the error
@@ -86,7 +83,8 @@ run the request-ID lookup. Use the last 15 minutes and substitute your ID.
   | json | __error__="" | request_id="REPLACE_WITH_LAB_REQUEST_ID"
 ```
 
-The `pod` labels should identify both API replicas after enough requests.
+The matching event identifies the Pod that handled that request. Clear the
+request-ID filter and use the `pod` labels to see events from both replicas.
 Filter the log stream to errors with:
 
 ```logql
