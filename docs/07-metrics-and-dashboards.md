@@ -37,6 +37,8 @@ Scheduler, controller-manager, etcd, and kube-proxy scrapes are disabled
 because this lab does not expose their metrics endpoints.
 The chart's CoreDNS scrape is also disabled because it creates a Service
 in `kube-system`. The AppProject keeps writes out of that namespace.
+Operator admission webhooks and their TLS listener are disabled together
+for this local lab. The operator can then start without a webhook Secret.
 
 ## 2. Prepare Grafana authentication
 
