@@ -13,7 +13,7 @@ configMapGenerator:
   - name: api-config
     literals:
       - APP_NAME=reliability-api
-      - APP_VERSION=phase-4
+      - APP_VERSION=phase-6-gitops
       - APP_ENVIRONMENT=kubernetes-local
       - REDIS_URL=redis://redis:6379/0
       - ENABLE_FAILURE_INJECTION=true

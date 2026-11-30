@@ -34,3 +34,4 @@ spec:
       limit: 5
     syncOptions:
       - ServerSideApply=true
+      - ClientSideApplyMigration=false
