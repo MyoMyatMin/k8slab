@@ -13,12 +13,13 @@ resources:
   - gateway-class.yaml
   - gateway.yaml
   - http-route.yaml
+  - gitops-prune-marker.yaml
 
 images:
   - name: ghcr.io/myomyatmin/k8slab-api
-    digest: sha256:89c3cfefddbca7bb6ae513418d6f830ae55941e7d036a6e438fa2216bb268863
+    digest: sha256:f5268b0f6e07523447c5eb5db6b435b394828e46c79e5f2cdcc73563fa5b2800
   - name: ghcr.io/myomyatmin/k8slab-frontend
-    digest: sha256:d2643e31dec5e1f781a23aab7ae63ad33cdceef9b346693ccf587eeef90ee161
+    digest: sha256:2960d4f6be0e12fc08f35782b453cfa91510f9d6c8c7b523211535fe01e74297
 
 labels:
   - pairs:
