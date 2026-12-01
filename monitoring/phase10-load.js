@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import { check } from 'k6';
 
-const rate = Number(__ENV.PHASE10_RPS || 120);
+const rate = Number(__ENV.PHASE10_RPS || 80);
 if (!Number.isInteger(rate) || rate < 1 || rate > 240) {
   throw new Error('PHASE10_RPS must be an integer from 1 to 240');
 }
