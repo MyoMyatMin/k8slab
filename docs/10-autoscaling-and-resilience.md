@@ -1,6 +1,7 @@
 # Phase 10 — Autoscaling and workload resilience
 
-Status: Draft pending live validation.
+Status: Complete. Last validated on the existing kind cluster on 2026-12-01.
+See [live results](10-autoscaling-and-resilience-evidence.md).
 
 Metrics Server provides current CPU and memory usage to Kubernetes through
 `metrics.k8s.io`. The API HPA uses CPU utilization relative to the CPU request.
@@ -39,7 +40,8 @@ Watch the HPA in one terminal:
 kubectl --context kind-k8slab -n reliability get hpa/api -w
 ```
 
-Run three minutes of normal requests from the repository root:
+Run three minutes of normal requests at 80 requests per second from the
+repository root:
 
 ```bash
 k6 run monitoring/phase10-load.js
