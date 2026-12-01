@@ -13,6 +13,7 @@ resources:
   - gateway-class.yaml
   - gateway.yaml
   - http-route.yaml
+  - api-resilience.yaml
 
 images:
   - name: ghcr.io/myomyatmin/k8slab-api
@@ -27,6 +28,7 @@ labels:
     includeTemplates: true
 
 patches:
+  - path: api-rollout-patch.yaml
   - target:
       group: apps
       version: v1
